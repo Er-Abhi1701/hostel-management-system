@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="fw-bold mb-4">Dashboard Overview</h4>
+{% if student_view %}
+  <div class="card p-4 mb-4">
+    <h5>{{ student.full_name }} ({{ student.student_code }})</h5>
+    <p class="text-muted mb-0">Room: {{ student.room_number or 'Unassigned' }} · Floor {{ student.floor_number or '-' }}</p>
+  </div>
+{% else %}
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card p-3"><div class="small text-muted">Total Students</div><div class="fs-3 fw-bold">{{ stats.total_students }}</div></div></div>
+    <div class="col-md-4"><div class="card p-3"><div class="small text-muted">Total Rooms</div><div class="fs-3 fw-bold">{{ stats.total_rooms }}</div></div></div>
+    <div class="col-md-4"><div class="card p-3"><div class="small text-muted">Available Rooms</div><div class="fs-3 fw-bold text-primary">{{ stats.available_rooms }}</div></div></div>
+    <div class="col-md-4"><div class="card p-3"><div class="small text-muted">Occupied Rooms</div><div class="fs-3 fw-bold">{{ stats.occupied_rooms }}</div></div></div>
+    <div class="col-md-4"><div class="card p-3"><div class="small text-muted">Monthly Fees Collected</div><div class="fs-3 fw-bold">${{ "%.2f"|format(stats.monthly_fees) }}</div></div></div>
+    <div class="col-md-4"><div class="card p-3"><div class="small text-muted">Pending Fees</div><div class="fs-3 fw-bold text-danger">${{ "%.2f"|format(stats.pending_fees) }}</div></div></div>
+  </div>
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8"><div class="card p-3"><h6 class="fw-semibold">Monthly Fee Collection</h6><canvas id="feeChart" height="120"></canvas></div></div>
+    <div class="col-lg-4"><div class="card p-3"><h6 class="fw-semibold">Room Occupancy</h6><canvas id="occChart" height="220"></canvas></div></div>
+  </div>
+  <script>
+    const feeData = {{ fee_chart | tojson }};
+    new Chart(document.getElementById('feeChart'), {
+      type: 'bar',
+      data: {
+        labels: feeData.map(r => r.billing_month),
+        datasets: [
+          { label: 'Collected', data: feeData.map(r => r.paid), backgroundColor: '#2563eb' },
+          { label: 'Pending', data: feeData.map(r => r.pending), backgroundColor: '#cbd5e1' }
+        ]
+      }
+    });
+    new Chart(document.getElementById('occChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Occupied Beds', 'Available Beds'],
+        datasets: [{ data: [{{ stats.occupied_beds }}, {{ stats.available_beds }}], backgroundColor: ['#2563eb', '#e2e8f0'] }]
+      }
+    });
+  </script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="fw-bold mb-3">Daily Attendance</h4>
+<form method="POST" class="card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <input class="form-control form-control-sm w-auto" type="date" name="attendance_date" value="{{ target_date }}" />
+    <button class="btn btn-primary btn-sm" type="submit">Save Attendance</button>
+  </div>
+  <table class="table mb-0 small">
+    <thead class="table-light"><tr><th>Student ID</th><th>Name</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td>{{ r.student_code }}</td>
+        <td>{{ r.full_name }}</td>
+        <td>
+          <select class="form-select form-select-sm w-auto" name="status_{{ r.id }}">
+            <option value="Present" {% if r.status == 'Present' %}selected{% endif %}>Present</option>
+            <option value="Absent" {% if r.status == 'Absent' %}selected{% endif %}>Absent</option>
+            <option value="On Leave" {% if r.status == 'On Leave' %}selected{% endif %}>On Leave</option>
+          </select>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</form>
+{% endblock %}

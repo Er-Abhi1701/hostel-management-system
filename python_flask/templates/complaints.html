@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="fw-bold mb-3">Complaints Management</h4>
+<div class="card p-3 mb-4">
+  <form method="POST" class="row g-2">
+    <input type="hidden" name="action" value="create" />
+    {% if session.get('role') != 'student' %}
+    <div class="col-md-3">
+      <select class="form-select form-select-sm" name="student_id" required>
+        {% for st in students %}<option value="{{ st.id }}">{{ st.full_name }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="col-md-2"><input class="form-control form-control-sm" name="category" value="Electrical" required /></div>
+    <div class="col-md-3"><input class="form-control form-control-sm" name="subject" placeholder="Subject" required /></div>
+    <div class="col-md-2"><input class="form-control form-control-sm" name="description" placeholder="Details" required /></div>
+    <div class="col-md-2"><button class="btn btn-primary btn-sm w-100" type="submit">Submit</button></div>
+  </form>
+</div>
+<div class="card overflow-hidden">
+  <table class="table mb-0 small">
+    <thead class="table-light"><tr><th>Ticket</th><th>Student</th><th>Subject</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for c in complaints %}
+      <tr>
+        <td>{{ c.ticket_code }}</td><td>{{ c.full_name }}</td><td>{{ c.subject }}</td><td>{{ c.status }}</td>
+        <td>
+          {% if session.get('role') in ('admin', 'staff') %}
+          <form method="POST" class="d-flex gap-1">
+            <input type="hidden" name="action" value="update" />
+            <input type="hidden" name="complaint_id" value="{{ c.id }}" />
+            <select class="form-select form-select-sm w-auto" name="status">
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+            <button class="btn btn-outline-primary btn-sm">Update</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

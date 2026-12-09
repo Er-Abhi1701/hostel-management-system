@@ -1,0 +1,6 @@
+{
+  "name": "HavenDesk Hostel Management System",
+  "description": "A clean, modern hostel administration platform for managing students, room allocations, fees, daily attendance, complaints, and Excel/PDF reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
